@@ -34,6 +34,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.automation_dsc_configurations : (
+        can(regex("^[0-9a-zA-Z][-0-9a-zA-Z]{4,48}[0-9a-zA-Z]$", v.automation_account_name))
+      )
+    ])
+    error_message = "The account name must start with a letter or number.  The account name can contain letters, numbers, and dashes. The final character must be a letter or a number. The account name length must be from 6 to 50 characters."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.automation_dsc_configurations : (
         length(v.content_embedded) > 0
       )
     ])
@@ -66,11 +74,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.automation_dsc_configurations : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.automation_dsc_configurations : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
